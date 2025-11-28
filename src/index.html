@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Acolhe Mais</title>
+  <!-- Fonte Roboto Bold -->
+  <link href="https://fonts.googleapis.com/css?family=Roboto:700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', Arial, sans-serif;
+      font-weight: 700;
+      background: #4A90E2;
+      color: #fff;
+    }
+    .hidden { display: none; }
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0; width: 220px;
+      background: #357ABD; transition: width 0.2s; overflow-x: hidden; z-index: 100;
+    }
+    .sidebar.collapsed { width: 60px; }
+    .sidebar .toggle-btn {
+      background: #F5A623; border: none; color: #fff; width: 100%;
+      padding: 10px 0; cursor: pointer; font-size: 1.2em;
+    }
+    .sidebar ul { list-style: none; padding: 0; margin-top: 20px; }
+    .sidebar li {
+      padding: 15px 20px; cursor: pointer; color: #fff;
+      transition: background 0.2s;
+    }
+    .sidebar li:hover, .sidebar li.active { background: #F5A623; color: #fff; }
+    .sidebar.collapsed li span { display: none; }
+    .sidebar li i { margin-right: 10px; }
+    .container {
+      margin-left: 220px; padding: 40px 30px; min-height: 100vh;
+      transition: margin-left 0.2s;
+    }
+    .collapsed ~ .container { margin-left: 60px !important; }
+    /* Tela inicial */
+    .heart-title {
+      display: flex; align-items: center; justify-content: center; height: 60vh;
+    }
+    .heart-shape { color: #F5A623; font-size: 4em; margin-right: 20px; }
+    .app-name { font-size: 2.5em; color: #fff; letter-spacing: 2px; }
+    /* Inputs e botões */
+    input[type="text"], input[type="password"] {
+      padding: 10px; border-radius: 5px; border: none;
+      width: 250px; font-size:1em; margin-bottom:10px;
+      color:#357ABD; font-weight:bold;
+    }
+    button {
+      background:#F5A623; color:#fff; border:none;
+      padding:10px 25px; border-radius:5px;
+      font-size:1em; font-weight:bold; cursor:pointer; transition:.2s;
+    }
+    button:hover { background:#d4881c; }
+    /* Map placeholder */
+    .map-placeholder {
+      width:100%; height:300px; background:#7FB6F7;
+      display:flex; align-items:center; justify-content:center;
+      color:#357ABD; font-size:1.5em; border-radius:10px;
+    }
+    /* Dashboard cards */
+    .dashboard-cards {
+      display:flex; gap:30px; margin-top:30px; flex-wrap: wrap;
+    }
+    .dashboard-card {
+      background:#F5A623; color:#fff; border-radius:15px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.08);
+      flex:1 1 220px; min-width:220px; max-width:300px;
+      padding:30px 20px;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center;
+    }
+    .dashboard-card h3 { margin-bottom:10px; font-size:1.1em; letter-spacing:.5px;}
+    .dashboard-card .card-value { font-size:2.5em; font-weight:bold; margin-bottom:5px;}
+    /* Tabela de ocorrências */
+    .table-container {
+      background:#357ABD;
+      border-radius:12px;
+      padding:24px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.08);
+      margin-top:30px;
+      overflow-x:auto;
+    }
+    table {
+      width:100%;
+      border-collapse:collapse;
+      background:#357ABD;
+      color:#fff;
+      font-size:.98em;
+    }
+    th, td {
+      padding:12px 10px;
+      text-align:left;
+      border-bottom:1.5px solid #4A90E2;
+    }
+    th {
+      background:#F5A623;
+      color:#fff;
+      font-weight:bold;
+      letter-spacing:.5px;
+    }
+    tr:last-child td { border-bottom:none;}
+    /* Responsivo */
+    @media (max-width:900px) {
+      .dashboard-cards { flex-direction:column; gap:20px;}
+    }
+    @media (max-width:600px) {
+      .sidebar { width:60px !important;}
+      .container { margin-left:60px !important; padding:20px 5px;}
+    }
+  </style>
+</head>
+<body>
+<div id="sidebar" class="sidebar">
+  <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+  <ul>
+    <li onclick="showScreen('dashboard')" id="menu-dashboard" class="active"><i>🏠</i><span>Dashboard</span></li>
+    <li onclick="showScreen('ocorrencias')" id="menu-ocorrencias"><i>📋</i><span>Ocorrências</span></li>
+    <li onclick="showScreen('map')" id="menu-map"><i>🗺️</i><span>Mapa</span></li>
+    <li onclick="showScreen('admin')" id="menu-admin"><i>⚙️</i><span>Admin</span></li>
+    <li onclick="logout()"><i>🚪</i><span>Logout</span></li>
+  </ul>
+</div>
+
+<div id="login" class="container">
+  <div class="logo-title" style="display:flex; align-items:center; justify-content:center; height: 60vh;">
+    <img src="Logo.png" alt="Logo Acolhe Mais" style="max-width:320px; width:90%; height:auto;">
+  </div>
+  <div style="text-align:center;">
+    <input type="text" id="user" placeholder="Usuário"><br>
+    <input type="password" id="pass" placeholder="Senha"><br>
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<div id="dashboard" class="container hidden">
+  <h2 style="color:#fff;">Dashboard</h2>
+  <p style="color:#fff;">Bem-vindo ao sistema de mapeamento de ocorrências de moradores de rua em Mogi Guaçu.</p>
+  <div class="dashboard-cards">
+    <div class="dashboard-card">
+      <h3>Número de Ocorrências</h3>
+      <div class="card-value" id="total-ocorrencias">128</div>
+    </div>
+    <div class="dashboard-card">
+      <h3>Ocorrências Resolvidas</h3>
+      <div class="card-value" id="ocorrencias-resolvidas">54</div>
+    </div>
+    <div class="dashboard-card">
+      <h3>Ocorrências Encaminhadas</h3>
+      <div class="card-value" id="ocorrencias-encaminhadas">32</div>
+    </div>
+  </div>
+</div>
+
+<div id="ocorrencias" class="container hidden">
+  <h2 style="color:#fff;">Lista de Ocorrências</h2>
+  <button onclick="abrirFormularioOcorrencia()" style="margin-bottom:18px;">Nova Ocorrência</button>
+  
+  <!-- Formulário oculto -->
+  <div id="form-ocorrencia" style="display:none; background:#4A90E2; padding:18px; border-radius:10px; margin-bottom:18px;">
+    <input type="text" id="nova-nome" placeholder="Nome da Pessoa">
+    <input type="text" id="nova-data" placeholder="Data (YYYY-MM-DD)">
+    <input type="text" id="nova-localizacao" placeholder="Localização">
+    <input type="text" id="nova-status" placeholder="Status">
+    <input type="text" id="nova-descricao" placeholder="Descrição">
+    <button onclick="adicionarOcorrencia()">Adicionar</button>
+    <button onclick="fecharFormularioOcorrencia()" style="background:#ccc; color:#357ABD;">Cancelar</button>
+  </div>
+
+  <div class="table-container">
+  <table id="tabela-ocorrencias">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Data</th>
+        <th>Localização</th>
+        <th>Status</th>
+        <th>Descrição</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>#001</td>
+        <td>João Silva</td>
+        <td>2024-06-01</td>
+        <td>Praça Central</td>
+        <td>Resolvida</td>
+        <td>Pessoa em situação de rua solicitando abrigo.</td>
+        <td><button onclick="excluirOcorrencia(this)" style="background:#e74c3c;">Excluir</button></td>
+      </tr>
+      <tr>
+        <td>#002</td>
+        <td>Maria Souza</td>
+        <td>2024-06-02</td>
+        <td>Avenida Brasil, nº1200</td>
+        <td>Pendente</td>
+        <td>Morador dormindo em frente ao comércio.</td>
+        <td><button onclick="excluirOcorrencia(this)" style="background:#e74c3c;">Excluir</button></td>
+      </tr>
+      <tr>
+        <td>#003</td>
+        <td>Carlos Lima</td>
+        <td>2024-06-03</td>
+        <td>Rua das Flores, nº45</td>
+        <td>Encaminhada</td>
+        <td>Solicitação de atendimento médico.</td>
+        <td><button onclick="excluirOcorrencia(this)" style="background:#e74c3c;">Excluir</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<div id="map" class="container hidden">
+  <h2 style="color:#fff;">Mapa de Ocorrências</h2>
+  <div class="map-placeholder" style="background:none; padding:0;">
+    <img src="Mapa.jpg" alt="Mapa de Ocorrências" style="width:100%; max-width:600px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+  </div>
+</div>
+
+<div id="admin" class="container hidden">
+  <h2 style="color:#fff;">Painel Administrativo</h2>
+  <p style="color:#fff;">Gerencie usuários, ocorrências e configurações do sistema.</p>
+  <button>Gerar Relatório</button>
+</div>
+
+<script>
+let sidebarCollapsed = false;
+
+function abrirFormularioOcorrencia() {
+  document.getElementById('form-ocorrencia').style.display = 'block';
+}
+function fecharFormularioOcorrencia() {
+  document.getElementById('form-ocorrencia').style.display = 'none';
+  // Limpa os campos
+  document.getElementById('nova-data').value = '';
+  document.getElementById('nova-localizacao').value = '';
+  document.getElementById('nova-status').value = '';
+  document.getElementById('nova-descricao').value = '';
+}
+
+function adicionarOcorrencia() {
+  const tabela = document.getElementById('tabela-ocorrencias').getElementsByTagName('tbody')[0];
+  const novoNome = document.getElementById('nova-nome').value;
+  const novaData = document.getElementById('nova-data').value;
+  const novaLocalizacao = document.getElementById('nova-localizacao').value;
+  const novoStatus = document.getElementById('nova-status').value;
+  const novaDescricao = document.getElementById('nova-descricao').value;
+
+  if (!novoNome || !novaData || !novaLocalizacao || !novoStatus || !novaDescricao) {
+    alert('Preencha todos os campos!');
+    return;
+  }
+
+  const numLinhas = tabela.rows.length + 1;
+  const novoId = '#' + String(numLinhas).padStart(3, '0');
+  const novaLinha = tabela.insertRow();
+  novaLinha.insertCell(0).innerText = novoId;
+  novaLinha.insertCell(1).innerText = novoNome;
+  novaLinha.insertCell(2).innerText = novaData;
+  novaLinha.insertCell(3).innerText = novaLocalizacao;
+  novaLinha.insertCell(4).innerText = novoStatus;
+  novaLinha.insertCell(5).innerText = novaDescricao;
+
+  // Botão Excluir
+  const cellAcoes = novaLinha.insertCell(6);
+  cellAcoes.innerHTML = '<button onclick="excluirOcorrencia(this)" style="background:#e74c3c;">Excluir</button>';
+
+  fecharFormularioOcorrencia();
+}
+
+function excluirOcorrencia(botao) {
+  if (confirm('Tem certeza que deseja excluir esta ocorrência?')) {
+    const linha = botao.closest('tr');
+    linha.parentNode.removeChild(linha);
+  }
+}
+
+function toggleSidebar() {
+  sidebarCollapsed = !sidebarCollapsed;
+  document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
+}
+
+function showScreen(screen) {
+  ['dashboard','map','admin','ocorrencias'].forEach(id => {
+    const menu = document.getElementById('menu-' + id);
+    if(menu) menu.classList.remove('active');
+    const cont = document.getElementById(id);
+    if(cont) cont.classList.add('hidden');
+  });
+  const menu = document.getElementById('menu-' + screen);
+  if(menu) menu.classList.add('active');
+  const cont = document.getElementById(screen);
+  if(cont) cont.classList.remove('hidden');
+}
+
+function login() {
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('sidebar').style.display = 'block';
+  showScreen('dashboard');
+}
+
+function logout() {
+  document.getElementById('sidebar').style.display = 'none';
+  ['dashboard','map','admin','ocorrencias'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('login').classList.remove('hidden');
+}
+
+// Inicialização
+document.getElementById('sidebar').style.display = 'none';
+</script>
+
+</body>
+</html>
